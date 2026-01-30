@@ -22,8 +22,8 @@ use yii\base\Widget;
  * Get User networks as table list
  * Foreach network type configured in cwh_config (except user), prints the list of networks of which the user is member
  */
-class UserNetworkWidget extends Widget
-{
+class UserNetworkWidget extends Widget {
+
     /**
      * @var int $userId - if null, logged user Id is considered
      */
@@ -35,8 +35,7 @@ class UserNetworkWidget extends Widget
     /**
      * widget initialization
      */
-    public function init()
-    {
+    public function init() {
         parent::init();
 
         if (is_null($this->userId)) {
@@ -52,18 +51,27 @@ class UserNetworkWidget extends Widget
      * @return string
      * @throws \yii\base\InvalidConfigException
      */
-    public function run()
-    {
+    public function run() {
         $networks = CwhConfig::find()->andWhere(['<>', 'tablename', 'user'])->all();
 
         $html = '';
+        $already = [];
         //foreach enabled network (cwhConfig) except user
         foreach ($networks as $network) {
             $networkClassname = $network->classname;
+            $already[] = $network->classname;
             $networkObject = \Yii::createObject($networkClassname);
             //find network widget printing the list of user networks (of which user is member of)
             if ($networkObject->hasMethod('getUserNetworkWidget')) {
                 $html .= $networkObject->getUserNetworkWidget($this->userId, $this->isUpdate);
+            }
+        }
+        if (!empty(\Yii::$app->getModule('organizzazioni'))) {
+            if (!in_array('open20\amos\organizzazioni\models\Profilo', $already)) {
+                $networkObject = \Yii::createObject('open20\amos\organizzazioni\models\Profilo');
+                if ($networkObject->hasMethod('getUserNetworkWidget')) {
+                    $html .= $networkObject->getUserNetworkWidget($this->userId, $this->isUpdate);
+                }
             }
         }
         return $html;

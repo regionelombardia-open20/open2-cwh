@@ -159,7 +159,7 @@ class DestinatariNEW extends Widget {
                     }
                 }
             }
-           
+
             $rows = [];
             if (isset($networkIds[$networkModel['classname']]) && $networkObject->hasMethod('getListOfRecipients')) {
                 $rows = $networkObject->getListOfRecipients(
@@ -360,6 +360,25 @@ class DestinatariNEW extends Widget {
             }
         }
 
+        if ($this->getModel()->isNewRecord && $this->moduleCwh->enabelDefaultByPrevalentPartnership == true) {
+            $userProfile = \open20\amos\admin\models\UserProfile::find()->andWhere(['user_id' => \Yii::$app->user->id])->one();
+            $moduleOrg = \Yii::$app->getModule('organizzazioni');
+            if (!empty($userProfile) && !empty($userProfile->prevalent_partnership_id) && !empty($moduleOrg)) {
+                $org = \open20\amos\organizzazioni\models\Profilo::findOne($userProfile->prevalent_partnership_id);
+                $key = key($destinatariData);
+                if (!empty($org) && !empty($key)) {
+                    $destinatariData[$key]['profilo-' . $org->id] = $org->name;
+                    $this->getModel()->destinatari = 'profilo-' . $org->id;
+                    $defaultProf = 'profilo-' . $org->id;
+                    $this->view->registerJs("
+                            $('#cwh-destinatari').val('{$defaultProf}');
+                            $('#cwh-destinatari').trigger('change.select2');
+                            console.log('ok');
+                            ", \yii\web\View::POS_READY);
+                }
+            }
+        }
+
         return $this->getForm()->field($this->getModel(), 'destinatari')->widget(
                         \kartik\select2\Select2::className(),
                         [
@@ -460,5 +479,4 @@ class DestinatariNEW extends Widget {
                         ]
                 )->label(AmosCwh::t('amoscwh', 'Dove vuoi mostrare ') . $labelSuffix);
     }
-
 }

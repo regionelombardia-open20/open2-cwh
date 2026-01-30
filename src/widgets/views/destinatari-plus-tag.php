@@ -138,7 +138,7 @@ JS
     if (isset($moduleTag) && in_array(get_class($model), $moduleTag->modelsEnabled) && $moduleTag->behaviors) {
         $tagWidgetConf = [
             'model' => $model,
-            'attribute' => 'tagValues',
+            'name' => 'tagValues',
             'form' => \yii\base\Widget::$stack[0],
             'moduleCwh' => $moduleCwh,
             'enableAjax' => $enableTagsAjax
@@ -146,7 +146,11 @@ JS
         if (isset($singleFixedTreeId)) {
             $tagWidgetConf['singleFixedTreeId'] = $singleFixedTreeId;
         }
-        echo \open20\amos\tag\widgets\TagWidget::widget($tagWidgetConf);
+        if(property_exists($moduleTag,'enableTagLight') && $moduleTag->enableTagLight) {
+            echo \open20\amos\tag\widgets\TagLightWidget::widget($tagWidgetConf);
+        } else {
+            echo \open20\amos\tag\widgets\TagWidget::widget($tagWidgetConf);
+        }
     }
     ?>
 </div>

@@ -180,7 +180,7 @@ class ValidatoriNEW extends Validatori {
 					$tmp = $kVal;
 					$kVal = [$tmp => $tmp];
 				}
-                if (count($kVal) == 1) {
+                if (count(empty($kVal)? []: $kVal) == 1) {
                     $keyN = key($kVal);
                     $commPos = strpos($keyN, 'community');
                     if ($commPos !== false) {

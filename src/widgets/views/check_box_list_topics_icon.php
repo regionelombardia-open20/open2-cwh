@@ -14,7 +14,9 @@ use yii\web\View;
 use open20\design\Module;
 
 $materialDesignAsset = MaterialDesignAsset::register($this);
-
+if(empty($selected)){
+    $selected = [];
+}
 $this->registerJs(<<<JS
 
     $("input[id^='card-input-checkbox-']").click(function() {
@@ -30,7 +32,8 @@ JS
     <?php
     foreach ($choices as $topic) :
         $topicId = $topic->getId();
-        $checked = (in_array($topicId, $selected[$rootId])) ? 'checked="checked"' : '';
+    $selectedRootId = empty($selected[$topicId]) ? [] : $selected[$topicId];
+        $checked = (in_array($topicId, $selectedRootId)) ? 'checked="checked"' : '';
     ?>
 
         <div class="<?= $classCardContainer ?>">

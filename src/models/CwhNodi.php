@@ -72,7 +72,7 @@ class CwhNodi extends \open20\amos\cwh\models\base\CwhNodi
             $maxdate = CwhNodi::find()->max('updated_at');
             $maxdate_view = CwhNodiView::find()->max('updated_at');
             if ($maxdate != $maxdate_view) {
-                \Yii::$app->db->createCommand()->truncateTable(CwhNodi::tableName())->execute();
+                CwhNodi::deleteAll();
                 \Yii::$app->db->createCommand('INSERT ' . CwhNodi::tableName() . ' SELECT * FROM ' . CwhNodiView::tablename())->execute();
             }
         } catch (Exception $ex) {

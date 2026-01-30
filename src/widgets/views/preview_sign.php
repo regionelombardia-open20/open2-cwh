@@ -34,9 +34,9 @@ if ($model->isNewRecord) {
 }
 ?>
 
-<div id="preview-sign">
+<div class="form-group" id="preview-sign">
     <div id="profile-image-preview" class="signature-preview">
-        <p><?= \open20\amos\cwh\AmosCwh::t('amoscwh', 'Example sign') ?></p>
+        <label class="control-label"><?= \open20\amos\cwh\AmosCwh::t('amoscwh', 'Example sign') ?></label>
         <?php
         echo \open20\amos\core\forms\ItemAndCardHeaderWidget::widget([
                 'model' => $model,

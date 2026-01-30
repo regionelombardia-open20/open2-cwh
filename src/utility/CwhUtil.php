@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Aria S.p.A.
  * OPEN 2.0
@@ -38,30 +39,27 @@ use yii\helpers\ArrayHelper;
  * Class CwhUtil
  * @package open20\amos\cwh\utility
  */
-class CwhUtil
-{
+class CwhUtil {
+
     /**
      * 
      * @param type $cwhScope
      * @return type
      */
-    public static function checkCwhScope($cwhScope)
-    {
+    public static function checkCwhScope($cwhScope) {
         if (
-            isset($cwhScope['community']) && !empty($cwhScope['community'])
+                isset($cwhScope['community']) && !empty($cwhScope['community'])
         ) {
             // only number after id
             $re = '/(\d+)/is';
             preg_match_all($re, $cwhScope['community'], $id, PREG_SET_ORDER, 0);
 
             if (isset($id[0][0])) {
-                $id = is_numeric($id[0][0]) ? (int)$id[0][0] : 0;
-                $cwhScope['community'] = $id > 0
-                    ? $id
-                    : null;
+                $id = is_numeric($id[0][0]) ? (int) $id[0][0] : 0;
+                $cwhScope['community'] = $id > 0 ? $id : null;
             }
         }
-                
+
         return $cwhScope;
     }
 
@@ -70,45 +68,43 @@ class CwhUtil
      * scopes format is community-id
      * @param type $scopes 
      */
-    public static function parseScopes($scopes)
-    {
+    public static function parseScopes($scopes) {
         list($scope, $id) = explode("-", $scopes);
         $scope = self::checkCwhScope(['community' => $id]);
-        
+
         return 'community-' . $id;
     }
-    
+
     /*
      * only numbers
      */
-    public static function parseTags($tags)
-    {
+
+    public static function parseTags($tags) {
         $tags = explode(",", $tags);
-        
+
         $tmp = [];
-        foreach($tags as $tag) {
+        foreach ($tags as $tag) {
             if (is_numeric($tag)) {
-                $tmp[] = (int)$tag;
+                $tmp[] = (int) $tag;
             }
         }
-        
+
         return implode(",", $tmp);
     }
-    
+
     /**
      * Given the list of CwhNodes id (as array o string with comma separator), get the list as domains name separeted by comma
      *
      * @param mixed $cwhNodeIds
      * @return string
      */
-    public static function getDomainNames($cwhNodeIds)
-    {
+    public static function getDomainNames($cwhNodeIds) {
         $domainNames = '';
         if (!empty($cwhNodeIds)) {
             if (is_array($cwhNodeIds)) {
                 $domains = ArrayHelper::map(CwhNodi::find()->andWhere(['in', 'id', $cwhNodeIds])->all(), 'id', 'text');
             } else {
-                $domains = ArrayHelper::map(CwhNodi::find()->andWhere("id in ('".$cwhNodeIds."')")->all(), 'id', 'text');
+                $domains = ArrayHelper::map(CwhNodi::find()->andWhere("id in ('" . $cwhNodeIds . "')")->all(), 'id', 'text');
             }
             $domainNames = implode(', ', $domains);
         }
@@ -119,24 +115,23 @@ class CwhUtil
      * @param array|string $tagIds - array of tag ids or string containing tag ids separated by ','
      * @return string - list of tag names separated by ','
      */
-    public static function getTagNames($tagIds)
-    {
+    public static function getTagNames($tagIds) {
 
-        $tagNames  = '';
+        $tagNames = '';
         $moduleTag = \Yii::$app->getModule('tag');
         if (isset($moduleTag) && !empty($tagIds)) {
             if (is_array($tagIds)) {
                 $tags = ArrayHelper::map(\open20\amos\tag\models\Tag::find()->andWhere([
-                            'in',
-                            'id',
-                            $tagIds
-                        ])->all(), 'id', 'nome');
+                                    'in',
+                                    'id',
+                                    $tagIds
+                                ])->all(), 'id', 'nome');
             } else {
                 if ($tagIds != ',') {
                     $tagIds = ltrim($tagIds, ',');
                     $tagIds = rtrim($tagIds, ',');
-                    $tags   = ArrayHelper::map(\open20\amos\tag\models\Tag::find()->andWhere('id in ('.$tagIds.')')->all(),
-                            'id', 'nome');
+                    $tags = ArrayHelper::map(\open20\amos\tag\models\Tag::find()->andWhere('id in (' . $tagIds . ')')->all(),
+                                    'id', 'nome');
                 }
             }
             $tagNames = implode(', ', $tags);
@@ -148,10 +143,9 @@ class CwhUtil
      * @param int $publicationRuleId
      * @return string - publication rule label in translation
      */
-    public static function getPublicationRuleLabel($publicationRuleId)
-    {
+    public static function getPublicationRuleLabel($publicationRuleId) {
 
-        $name            = '';
+        $name = '';
         $publicationRule = CwhRegolePubblicazione::findOne($publicationRuleId);
         if (!empty($publicationRule)) {
             $name = $publicationRule->nome;
@@ -167,8 +161,7 @@ class CwhUtil
      * @param bool|true $checkActive - if true check for only ACTIVE status in network-user relation table
      * @return ActiveQuery|null $networksQuery
      */
-    public static function getUserNetworkQuery($cwhConfigId, $userId = null, $checkActive = true)
-    {
+    public static function getUserNetworkQuery($cwhConfigId, $userId = null, $checkActive = true) {
         $cwhConfig = CwhConfig::findOne($cwhConfigId);
         if (!is_null($cwhConfig)) {
             if (is_null($userId)) {
@@ -180,15 +173,15 @@ class CwhUtil
                 $networksQuery = $network->getUserNetworkQuery($userId);
             } else {
                 $networksQuery = $network->find()->innerJoin($mmTable,
-                        $mmTable.'.'.$network->getMmUserIdFieldName().'='.$userId
-                        ." AND ".$mmTable.'.'.$network->getMmNetworkIdFieldName().'='.$cwhConfig->tablename.'.id')
-                    ->andWhere($mmTable.'.deleted_at IS NULL')
-                    ->andWhere($cwhConfig->tablename.'.deleted_at IS NULL');
+                                $mmTable . '.' . $network->getMmUserIdFieldName() . '=' . $userId
+                                . " AND " . $mmTable . '.' . $network->getMmNetworkIdFieldName() . '=' . $cwhConfig->tablename . '.id')
+                        ->andWhere($mmTable . '.deleted_at IS NULL')
+                        ->andWhere($cwhConfig->tablename . '.deleted_at IS NULL');
             }
             if ($checkActive) {
                 $mmTableSchema = Yii::$app->db->schema->getTableSchema($mmTable);
                 if (isset($mmTableSchema->columns['status'])) {
-                    $networksQuery->andWhere([$mmTable.'.status' => 'ACTIVE']);
+                    $networksQuery->andWhere([$mmTable . '.status' => 'ACTIVE']);
                 }
             }
             return $networksQuery;
@@ -200,18 +193,17 @@ class CwhUtil
      * Query for publication rules enabled for logged user
      * @return \open20\amos\cwh\models\query\CwhRegolePubblicazioneQuery|mixed $publicationRulesQuery
      */
-    public static function getPublicationRulesQuery()
-    {
+    public static function getPublicationRulesQuery() {
         /** @var AmosCwh $cwhModule */
         $cwhModule = AmosCwh::getInstance();
-        $scope     = $cwhModule->getCwhScope();
+        $scope = $cwhModule->getCwhScope();
 
         //if we are working under a specific network scope (eg. community dashboard)
         $scopeFilter = (empty($scope) ? false : true);
 
         $publicationRulesQuery = CwhRegolePubblicazione::find();
         //If module tag is not active, exclude publication rule based on tag
-        $moduleTag             = \Yii::$app->getModule('tag');
+        $moduleTag = \Yii::$app->getModule('tag');
         if (!isset($moduleTag)) {
             $publicationRulesQuery->excludeTag();
         }
@@ -242,11 +234,10 @@ class CwhUtil
      *    ['documenti'] => Documenti[]
      * ]
      */
-    public static function getNetworkContents($configId, $networkId, $arrayKeyFromConfigContentsField = 'tablename')
-    {
+    public static function getNetworkContents($configId, $networkId, $arrayKeyFromConfigContentsField = 'tablename') {
 
         $cwhConfigContents = CwhConfigContents::find()->all();
-        $contentArray      = [];
+        $contentArray = [];
         /** @var CwhConfigContents $cwhConfigContent */
         foreach ($cwhConfigContents as $cwhConfigContent) {
             $query = new CwhActiveQuery($cwhConfigContent->classname);
@@ -265,8 +256,7 @@ class CwhUtil
      * @param int - $configId - Id of Network CwhConfig
      * @param int $networkId - record if of the network in its own table (eg. community->id)
      */
-    public static function deleteNetworkContents($configId, $networkId)
-    {
+    public static function deleteNetworkContents($configId, $networkId) {
 
         $contentArray = self::getNetworkContents($configId, $networkId, 'id');
 
@@ -279,7 +269,7 @@ class CwhUtil
                     $publication = CwhPubblicazioni::findOne(['cwh_config_contents_id' => $configContentId, 'content_id' => $content->id]);
                     if (!is_null($publication)) {
                         $editorNode = CwhPubblicazioniCwhNodiEditoriMm::findOne(['cwh_pubblicazioni_id' => $publication->id,
-                                'cwh_config_id' => $configId, 'cwh_network_id' => $networkId]);
+                                    'cwh_config_id' => $configId, 'cwh_network_id' => $networkId]);
                         if (!is_null($editorNode)) {
                             $editorNode->delete();
                         }
@@ -296,16 +286,16 @@ class CwhUtil
         $validatorNodes = CwhPubblicazioniCwhNodiValidatoriMm::find()->andWhere(['cwh_config_id' => $configId, 'cwh_network_id' => $networkId])->all();
         if (count($validatorNodes)) {
             //get user scope configurations
-            $cwhConfigUser   = CwhConfig::findOne(['tablename' => 'user']);
-            $cwhNodiIdPrefix = $cwhConfigUser->tablename.'-';
+            $cwhConfigUser = CwhConfig::findOne(['tablename' => 'user']);
+            $cwhNodiIdPrefix = $cwhConfigUser->tablename . '-';
             $cwhConfigIdUser = $cwhConfigUser->id;
             /** @var CwhPubblicazioniCwhNodiValidatoriMm $validatorNode */
             foreach ($validatorNodes as $validatorNode) {
                 $userId = $validatorNode->cwhPubblicazioni->created_by;
                 if (!is_null($userId)) {
-                    $validatorNode->cwh_config_id  = $cwhConfigIdUser;
+                    $validatorNode->cwh_config_id = $cwhConfigIdUser;
                     $validatorNode->cwh_network_id = $userId;
-                    $validatorNode->cwh_nodi_id    = $cwhNodiIdPrefix.$userId;
+                    $validatorNode->cwh_nodi_id = $cwhNodiIdPrefix . $userId;
                     $validatorNode->save();
                 }
             }
@@ -317,13 +307,12 @@ class CwhUtil
      * regenerate the table cwh nodi (materialization of the view
      * Cwh nodi view contains all network records based on the queries of cwh config table.
      */
-    public static function createCwhView()
-    {
+    public static function createCwhView() {
         $listaConf = CwhConfig::find()->all();
 
-        $sqlSelect  = '( ';
+        $sqlSelect = '( ';
         $numeroConf = count($listaConf);
-        $i          = 1;
+        $i = 1;
         foreach ($listaConf as $conf) {
             $sqlSelect .= $conf->getRawSql();
             if ($i < $numeroConf) {
@@ -333,21 +322,20 @@ class CwhUtil
         }
         $sqlSelect .= ' );';
 
-        $sql = 'CREATE OR REPLACE VIEW cwh_nodi_view AS '.$sqlSelect;
+        $sql = 'CREATE OR REPLACE VIEW cwh_nodi_view AS ' . $sqlSelect;
 
         $db = Yii::$app->getDb();
 
         $db->createCommand($sql)->execute();
         $db->createCommand()->truncateTable(CwhNodi::tableName())->execute();
-        $db->createCommand('INSERT '.CwhNodi::tableName().' SELECT * FROM '.CwhNodiView::tablename())->execute();
+        $db->createCommand('INSERT ' . CwhNodi::tableName() . ' SELECT * FROM ' . CwhNodiView::tablename())->execute();
     }
 
     /**
      * This method returns an array with the cwh publication rule ids for all users and all users with tag.
      * @return array
      */
-    public static function getPlatformCwhRuleIds()
-    {
+    public static function getPlatformCwhRuleIds() {
         return [CwhRegolePubblicazione::ALL_USERS, CwhRegolePubblicazione::ALL_USERS_WITH_TAGS];
     }
 
@@ -355,8 +343,7 @@ class CwhUtil
      * This method returns an array with the cwh publication rule ids for all users in network and all users with tag in network.
      * @return array
      */
-    public static function getNetworkCwhRuleIds()
-    {
+    public static function getNetworkCwhRuleIds() {
         return [CwhRegolePubblicazione::ALL_USERS_IN_DOMAINS, CwhRegolePubblicazione::ALL_USERS_IN_DOMAINS_WITH_TAGS];
     }
 
@@ -371,21 +358,20 @@ class CwhUtil
      * @param CwhConfig|null $cwhConfig
      */
     public static function setCwhAuthAssignments($network = null, $networkUserMmRow = null, $delete = false,
-                                                 $modelClassName = null, $cwhConfig = null)
-    {
+            $modelClassName = null, $cwhConfig = null) {
         $cwhModule = Yii::$app->getModule('cwh');
         if (is_null($network)) {
             $networkClassName = $cwhConfig->classname;
-            $networkObj       = Yii::createObject($networkClassName);
-            $networkId        = $networkUserMmRow->{$networkObj->getMmUserIdFieldName()};
-            $network          = $networkObj->findOne($networkId);
+            $networkObj = Yii::createObject($networkClassName);
+            $networkId = $networkUserMmRow->{$networkObj->getMmUserIdFieldName()};
+            $network = $networkObj->findOne($networkId);
         } else {
             $networkId = $network->id;
         }
         if (!is_null($network)) {
-            $cwhNodeId   = $network->tableName().'-'.$networkId;
+            $cwhNodeId = $network->tableName() . '-' . $networkId;
             $cwhConfigId = !is_null($cwhConfig) ? $cwhConfig->id : $network->getCwhConfigId();
-            $userId      = $networkUserMmRow->{$network->getMmUserIdFieldName()};
+            $userId = $networkUserMmRow->{$network->getMmUserIdFieldName()};
 
             $cwhPermissionsQuery = CwhAuthAssignment::find()->andWhere([
                 'user_id' => $userId,
@@ -395,8 +381,8 @@ class CwhUtil
             if (!is_null($modelClassName)) {
                 $cwhPermissionsQuery->andWhere([
                     'item_name' => [
-                        $cwhModule->permissionPrefix."_CREATE_".$modelClassName,
-                        $cwhModule->permissionPrefix."_VALIDATE_".$modelClassName
+                        $cwhModule->permissionPrefix . "_CREATE_" . $modelClassName,
+                        $cwhModule->permissionPrefix . "_VALIDATE_" . $modelClassName
                     ]
                 ]);
             };
@@ -418,9 +404,9 @@ class CwhUtil
                 if ($networkUserMmRow->hasAttribute('role')) {
                     if ($network->hasMethod('getRolePermissions')) {
                         if ($network->hasAttribute('context') && !is_null($network->context) & strcmp($network->context,
-                                get_class($network))
+                                        get_class($network))
                         ) {
-                            $callingModel    = Yii::createObject($network->context);
+                            $callingModel = Yii::createObject($network->context);
                             /** @var array $rolePermissions */
                             $rolePermissions = $callingModel->getRolePermissions($networkUserMmRow->role);
                         } else {
@@ -429,7 +415,7 @@ class CwhUtil
                     }
                 }
                 if (!isset($rolePermissions)) {
-                    $rolePermissions = [$cwhModule->permissionPrefix.'_CREATE'];
+                    $rolePermissions = [$cwhModule->permissionPrefix . '_CREATE'];
                 }
                 $permissionsToAdd = [];
                 if (!is_null($rolePermissions) && count($rolePermissions)) {
@@ -442,12 +428,12 @@ class CwhUtil
                     }
                     foreach ($modelsEnabled as $modelClassname) {
                         foreach ($rolePermissions as $permission) {
-                            $cwhAuthAssignment                               = new CwhAuthAssignment();
-                            $cwhAuthAssignment->user_id                      = $userId;
-                            $cwhAuthAssignment->item_name                    = $permission.'_'.$modelClassname;
-                            $cwhAuthAssignment->cwh_nodi_id                  = $cwhNodeId;
-                            $cwhAuthAssignment->cwh_config_id                = $cwhConfigId;
-                            $cwhAuthAssignment->cwh_network_id               = $networkId;
+                            $cwhAuthAssignment = new CwhAuthAssignment();
+                            $cwhAuthAssignment->user_id = $userId;
+                            $cwhAuthAssignment->item_name = $permission . '_' . $modelClassname;
+                            $cwhAuthAssignment->cwh_nodi_id = $cwhNodeId;
+                            $cwhAuthAssignment->cwh_config_id = $cwhConfigId;
+                            $cwhAuthAssignment->cwh_network_id = $networkId;
                             $permissionsToAdd[$cwhAuthAssignment->item_name] = $cwhAuthAssignment;
                         }
                     }
@@ -479,15 +465,14 @@ class CwhUtil
     /**
      * @return Record|null
      */
-    public static function getNetworkFromScope()
-    {
+    public static function getNetworkFromScope() {
         $cwhModule = Yii::$app->getModule('cwh');
         if (!empty($cwhModule->getCwhScope())) {
             foreach ($cwhModule->getCwhScope() as $tablename => $networkId) {
                 $cwhConfigId = CwhConfig::findOne(['tablename' => $tablename])->id;
-                $cwhNode     = CwhNodi::findOne([
-                        'cwh_config_id' => $cwhConfigId,
-                        'record_id' => $networkId
+                $cwhNode = CwhNodi::findOne([
+                            'cwh_config_id' => $cwhConfigId,
+                            'record_id' => $networkId
                 ]);
                 if (!is_null($cwhNode)) {
                     return $cwhNode->network;
@@ -500,15 +485,14 @@ class CwhUtil
     /**
      * @return CwhNodi|null
      */
-    public static function getCwhNodeFromScope()
-    {
+    public static function getCwhNodeFromScope() {
         $cwhModule = Yii::$app->getModule('cwh');
         if (!empty($cwhModule->getCwhScope())) {
             foreach ($cwhModule->getCwhScope() as $tablename => $networkId) {
                 $cwhConfigId = CwhConfig::findOne(['tablename' => $tablename])->id;
-                $cwhNode     = CwhNodi::findOne([
-                        'cwh_config_id' => $cwhConfigId,
-                        'record_id' => $networkId
+                $cwhNode = CwhNodi::findOne([
+                            'cwh_config_id' => $cwhConfigId,
+                            'record_id' => $networkId
                 ]);
                 return $cwhNode;
             }
@@ -520,8 +504,7 @@ class CwhUtil
      * @param $idNode
      * @return Record|null
      */
-    public static function getNetworkFromId($idNode)
-    {
+    public static function getNetworkFromId($idNode) {
 
         $cwhModule = Yii::$app->getModule('cwh');
         if (!empty($cwhModule)) {
@@ -537,18 +520,24 @@ class CwhUtil
      * This method returns all tag ids selected by a user. The param is the user profile id, not the user id!!!
      * @param int $userProfileId
      * @param string $interestClassname
+     * @param bool $onlyForProfile
      * @return array
      * @throws \yii\base\InvalidConfigException
      */
-    public static function findInterestTagIdsByUser($userProfileId, $interestClassname = 'simple-choice') {
+    public static function findInterestTagIdsByUser($userProfileId, $interestClassname = 'simple-choice', $onlyForProfile = false) {
+        $count = 0;
         $query = CachedQuery::instance(new Query);
-        $query->cache(60);
+        $query->cache(3);
         $query->select(['tag_id'])->distinct();
         $query->from(CwhTagOwnerInterestMm::tableName());
         $query->andWhere(['deleted_at' => null]);
         $query->andWhere(['classname' => AmosAdmin::instance()->model('UserProfile')]);
         $query->andWhere(['record_id' => $userProfileId]);
         $query->andWhere(['interest_classname' => $interestClassname]);
+        if ($onlyForProfile == true) {
+            $roots = \Yii::$app->db->createCommand("select distinct(tag_id) as tag_id from cwh_tag_interest_mm where classname like '%UserProfile'")->queryColumn();
+            $query->andWhere(['root_id' => $roots]);
+        }
         $tagIds = $query->column(CwhTagOwnerInterestMm::getDb());
 
         return $tagIds;
@@ -558,15 +547,15 @@ class CwhUtil
      * This method returns all tags selected by a user. The param is the user profile id, not the user id!!!
      * @param int $userProfileId
      * @param string $interestClassname
+     * @param bool $onlyForProfile
      * @return array
      * @throws \yii\base\InvalidConfigException
      */
-    public static function findInterestTagsByUser($userProfileId, $interestClassname = 'simple-choice')
-    {
+    public static function findInterestTagsByUser($userProfileId, $interestClassname = 'simple-choice', $onlyForProfile = false) {
         /** @var AmosTag $tagModule */
         $tagModule = AmosTag::instance();
         $tagModel = $tagModule->createModel('Tag');
-        $userInterestTagIds = CwhUtil::findInterestTagIdsByUser($userProfileId, $interestClassname);
+        $userInterestTagIds = CwhUtil::findInterestTagIdsByUser($userProfileId, $interestClassname, $onlyForProfile);
         if (empty($userInterestTagIds)) {
             return [];
         }
@@ -588,8 +577,7 @@ class CwhUtil
      * @throws \yii\base\InvalidConfigException
      */
     public static function addNewUserInterest($organizationTag, $userProfileId, $interestClassname = 'simple-choice',
-                                              $className = null)
-    {
+            $className = null) {
         if (!($organizationTag instanceof \open20\amos\tag\models\Tag)) {
             throw new CwhException('Param organizationTag must be an instance of \open20\amos\tag\models\Tag');
         }
@@ -599,13 +587,13 @@ class CwhUtil
         if (is_null($className)) {
             $className = AmosAdmin::instance()->createModel('UserProfile')->className();
         }
-        $interest                     = new CwhTagOwnerInterestMm();
+        $interest = new CwhTagOwnerInterestMm();
         $interest->interest_classname = $interestClassname;
-        $interest->classname          = $className;
-        $interest->record_id          = $userProfileId;
-        $interest->tag_id             = $organizationTag->id;
-        $interest->root_id            = $organizationTag->root;
-        $ok                           = $interest->save();
+        $interest->classname = $className;
+        $interest->record_id = $userProfileId;
+        $interest->tag_id = $organizationTag->id;
+        $interest->root_id = $organizationTag->root;
+        $ok = $interest->save();
         return $ok;
     }
 
@@ -614,8 +602,7 @@ class CwhUtil
      * @return array|null|\yii\db\ActiveRecord
      * @throws \yii\base\InvalidConfigException
      */
-    public static function getCwhPubblicazione($model)
-    {
+    public static function getCwhPubblicazione($model) {
         $model->regola_pubblicazione = null;
         $pubblicazione = null;
 
@@ -629,12 +616,11 @@ class CwhUtil
              * @var CwhPubblicazioni $Pubblicazione ;
              */
             $pubblicazioneQuery = CwhPubblicazioni::find()
-                ->andWhere(['content_id' => $model->id])
-                ->andWhere(['cwh_config_contents_id' => $cwhConfigContents->id]);
+                    ->andWhere(['content_id' => $model->id])
+                    ->andWhere(['cwh_config_contents_id' => $cwhConfigContents->id]);
             $pubblicazioneQuery = CachedActiveQuery::instance($pubblicazioneQuery);
             $pubblicazioneQuery->cache(60);
             $pubblicazione = $pubblicazioneQuery->one();
-
         }
         return $pubblicazione;
     }

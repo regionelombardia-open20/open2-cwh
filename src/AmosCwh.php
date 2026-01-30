@@ -29,7 +29,7 @@ use yii\base\BootstrapInterface;
 use yii\base\Event;
 use yii\base\Exception;
 use yii\db\ActiveRecord;
-use yii\helpers\ArrayHelper;
+use yii\helpers\ArrayHelper; 
 use yii\log\Logger;
 use yii\web\Application;
 use open20\amos\core\record\CachedActiveQuery;
@@ -202,6 +202,13 @@ class AmosCwh extends AmosModule implements BootstrapInterface
      * Default is false - at least one content tag matching user interest (any tree)
      */
     public $tagsMatchEachTree = false;
+    
+    /**
+     * If set to "true" it enables the automatic selection of the prevailing 
+     * organization in the signature if present
+     * @var bool
+     */
+    public $enabelDefaultByPrevalentPartnership = false;
 
     /**
      *
@@ -214,6 +221,7 @@ class AmosCwh extends AmosModule implements BootstrapInterface
      * @var [type]
      */
     private static $fullNetworkModels = null;
+    
 
     /**
      * Chiave che verrà spedita in post
@@ -488,7 +496,7 @@ class AmosCwh extends AmosModule implements BootstrapInterface
             }
 
             /** @var ModelNetworkInterface $model */
-            foreach ($this->getNetworkModels() as $model) {
+            foreach ($this->getNetworkModels() as $model) {              
                 $obj = Yii::createObject($model->classname);
                 if ($obj) {
                     $models[] = $obj->getMmClassName();
