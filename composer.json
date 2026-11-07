@@ -1,5 +1,6 @@
 {
     "name": "open20/amos-cwh",
+    "license": "GPL-3.0-or-later",
     "description": "Gestione CWH - plugin",
     "keywords": [
         "amos",
